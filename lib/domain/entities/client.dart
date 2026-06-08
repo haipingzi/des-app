@@ -4,7 +4,9 @@ part 'client.freezed.dart';
 part 'client.g.dart';
 
 @freezed
-class Client with _$Client {
+abstract class Client with _$Client {
+  const Client._();
+
   const factory Client({
     required String id,
     required String name,
@@ -15,7 +17,10 @@ class Client with _$Client {
     required DateTime createdAt,
     required DateTime updatedAt,
     @Default(false) bool isSynced,
+    DateTime? deletedAt,
   }) = _Client;
 
   factory Client.fromJson(Map<String, dynamic> json) => _$ClientFromJson(json);
+
+  bool get isDeleted => deletedAt != null;
 }

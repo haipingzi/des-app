@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/client.dart';
+import '../../providers/auth_providers.dart';
 import '../../providers/business_providers.dart';
 import '../../providers/repository_providers.dart';
 

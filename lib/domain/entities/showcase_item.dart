@@ -4,7 +4,7 @@ part 'showcase_item.freezed.dart';
 part 'showcase_item.g.dart';
 
 @freezed
-class ShowcaseItem with _$ShowcaseItem {
+abstract class ShowcaseItem with _$ShowcaseItem {
   const factory ShowcaseItem({
     required String id,
     required String title,

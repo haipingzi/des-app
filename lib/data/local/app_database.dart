@@ -19,7 +19,17 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(clients, clients.deletedAt);
+            await m.addColumn(designProjects, designProjects.deletedAt);
+          }
+        },
+      );
 
   Future<List<DesignProjectRow>> getUnsyncedProjects() {
     return (select(designProjects)..where((t) => t.isSynced.equals(false))).get();
@@ -35,6 +45,26 @@ class AppDatabase extends _$AppDatabase {
         );
       }
     });
+  }
+
+  Future<void> markClientsSynced(List<String> ids) async {
+    await batch((batch) {
+      for (final id in ids) {
+        batch.update(
+          clients,
+          const ClientsCompanion(isSynced: Value(true)),
+          where: (t) => t.id.equals(id),
+        );
+      }
+    });
+  }
+
+  Future<void> purgeProject(String id) async {
+    await (delete(designProjects)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<void> purgeClient(String id) async {
+    await (delete(clients)..where((t) => t.id.equals(id))).go();
   }
 
   Future<String?> getPreference(String key) async {
@@ -83,6 +113,7 @@ extension ClientEntityMapper on domain.Client {
         createdAt: Value(createdAt),
         updatedAt: Value(updatedAt),
         isSynced: Value(isSynced),
+        deletedAt: Value(deletedAt),
       );
 }
 
@@ -99,6 +130,7 @@ extension DesignProjectEntityMapper on domain.DesignProject {
         createdAt: Value(createdAt),
         updatedAt: Value(updatedAt),
         isSynced: Value(isSynced),
+        deletedAt: Value(deletedAt),
       );
 }
 
@@ -112,6 +144,7 @@ domain.Client clientFromRow(ClientRow row) => domain.Client(
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       isSynced: row.isSynced,
+      deletedAt: row.deletedAt,
     );
 
 domain.DesignProject projectFromRow(DesignProjectRow row) {
@@ -119,5 +152,6 @@ domain.DesignProject projectFromRow(DesignProjectRow row) {
   return domain.DesignProject.fromJson(json).copyWith(
     isSynced: row.isSynced,
     thumbnailPath: row.thumbnailPath ?? json['thumbnailPath'] as String?,
+    deletedAt: row.deletedAt,
   );
 }

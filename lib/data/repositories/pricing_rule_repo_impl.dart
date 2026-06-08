@@ -119,7 +119,7 @@ class ShowcaseRepositoryImpl implements ShowcaseRepository {
         roomType: '卧室',
         areaRange: '15-20m²',
         thumbnailUrl: '',
-        modelSnapshot: const {},
+        modelSnapshot: const {'cabinetType': 'wardrobe', 'count': 1},
         referencePrice: 5800,
       ),
       ShowcaseItem(
@@ -130,8 +130,7 @@ class ShowcaseRepositoryImpl implements ShowcaseRepository {
         roomType: '客厅',
         areaRange: '20-30m²',
         thumbnailUrl: '',
-        modelSnapshot: const {},
-        referencePrice: 3200,
+        modelSnapshot: const {'cabinetType': 'tvStand', 'count': 1},
       ),
       ShowcaseItem(
         id: 'mock-3',
@@ -141,8 +140,7 @@ class ShowcaseRepositoryImpl implements ShowcaseRepository {
         roomType: '书房',
         areaRange: '10-15m²',
         thumbnailUrl: '',
-        modelSnapshot: const {},
-        referencePrice: 4500,
+        modelSnapshot: const {'cabinetType': 'bookcase', 'count': 1},
       ),
     ];
 

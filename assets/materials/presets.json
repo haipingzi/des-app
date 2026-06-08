@@ -1,0 +1,37 @@
+[
+  {
+    "id": "classic_white",
+    "label": "经典白",
+    "bodyMaterialCode": "mdf_white_18mm",
+    "doorMaterialCode": "mdf_white_18mm",
+    "handleCode": "handle_modern_silver"
+  },
+  {
+    "id": "warm_oak",
+    "label": "暖橡木",
+    "bodyMaterialCode": "mdf_oak_18mm",
+    "doorMaterialCode": "mdf_oak_18mm",
+    "handleCode": "handle_modern_silver"
+  },
+  {
+    "id": "walnut_grey",
+    "label": "胡桃灰",
+    "bodyMaterialCode": "mdf_walnut_18mm",
+    "doorMaterialCode": "mdf_grey_18mm",
+    "handleCode": "handle_modern_black"
+  },
+  {
+    "id": "modern_grey",
+    "label": "现代灰",
+    "bodyMaterialCode": "mdf_grey_18mm",
+    "doorMaterialCode": "mdf_grey_18mm",
+    "handleCode": "handle_modern_black"
+  },
+  {
+    "id": "two_tone_oak",
+    "label": "双色橡木",
+    "bodyMaterialCode": "mdf_white_18mm",
+    "doorMaterialCode": "mdf_oak_18mm",
+    "handleCode": "handle_modern_silver"
+  }
+]

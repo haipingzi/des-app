@@ -4,7 +4,7 @@ part 'pricing_rules.freezed.dart';
 part 'pricing_rules.g.dart';
 
 @freezed
-class BoardPricingRule with _$BoardPricingRule {
+abstract class BoardPricingRule with _$BoardPricingRule {
   const factory BoardPricingRule({
     required String materialCode,
     required String materialName,
@@ -19,7 +19,7 @@ class BoardPricingRule with _$BoardPricingRule {
 }
 
 @freezed
-class HardwarePricingRule with _$HardwarePricingRule {
+abstract class HardwarePricingRule with _$HardwarePricingRule {
   const factory HardwarePricingRule({
     required String hardwareType,
     required String hardwareCode,
@@ -33,7 +33,7 @@ class HardwarePricingRule with _$HardwarePricingRule {
 }
 
 @freezed
-class PricingRules with _$PricingRules {
+abstract class PricingRules with _$PricingRules {
   const PricingRules._();
 
   const factory PricingRules({
@@ -116,7 +116,7 @@ class PricingRules with _$PricingRules {
 }
 
 @freezed
-class DiscountTier with _$DiscountTier {
+abstract class DiscountTier with _$DiscountTier {
   const factory DiscountTier({
     required double threshold,
     required double discountRate,

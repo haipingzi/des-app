@@ -73,4 +73,14 @@ enum BoardEdgeType { none, thin, thick }
 
 enum HardwareType { hinge, handle, drawerSlide, rail, other }
 
+extension HardwareTypeLabel on HardwareType {
+  String get label => switch (this) {
+        HardwareType.hinge => '铰链',
+        HardwareType.handle => '拉手',
+        HardwareType.drawerSlide => '导轨',
+        HardwareType.rail => '挂轨',
+        HardwareType.other => '五金',
+      };
+}
+
 enum SyncStatus { idle, syncing, synced, error }

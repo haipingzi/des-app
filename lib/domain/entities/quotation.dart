@@ -4,7 +4,19 @@ part 'quotation.freezed.dart';
 part 'quotation.g.dart';
 
 @freezed
-class BOMItem with _$BOMItem {
+abstract class QuotationHistoryEntry with _$QuotationHistoryEntry {
+  const factory QuotationHistoryEntry({
+    required QuotationResult result,
+    required DateTime savedAt,
+    @Default('manual') String trigger,
+  }) = _QuotationHistoryEntry;
+
+  factory QuotationHistoryEntry.fromJson(Map<String, dynamic> json) =>
+      _$QuotationHistoryEntryFromJson(json);
+}
+
+@freezed
+abstract class BOMItem with _$BOMItem {
   const factory BOMItem({
     required String name,
     required String materialCode,
@@ -12,13 +24,15 @@ class BOMItem with _$BOMItem {
     required String unit,
     required double unitPrice,
     required double amount,
+    @Default('') String cabinetId,
+    @Default('') String cabinetLabel,
   }) = _BOMItem;
 
   factory BOMItem.fromJson(Map<String, dynamic> json) => _$BOMItemFromJson(json);
 }
 
 @freezed
-class QuotationResult with _$QuotationResult {
+abstract class QuotationResult with _$QuotationResult {
   const factory QuotationResult({
     required List<BOMItem> items,
     required double subtotal,
@@ -32,7 +46,7 @@ class QuotationResult with _$QuotationResult {
 }
 
 @freezed
-class BOMResult with _$BOMResult {
+abstract class BOMResult with _$BOMResult {
   const factory BOMResult({
     required List<BOMItem> items,
     required DateTime calculatedAt,

@@ -1,0 +1,13 @@
+{
+  "modelId": "bookcase_basic",
+  "parts": [
+    {
+      "id": "top_cap",
+      "wRatio": 1.01,
+      "hMm": 40,
+      "dRatio": 1.0,
+      "yRatioFromBottom": 0.99,
+      "materialRole": "body"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import 'package:des_app/domain/entities/cabinet.dart';
+import 'package:des_app/domain/entities/enums.dart';
 import 'package:des_app/domain/entities/pricing_rules.dart';
 import 'package:des_app/domain/repositories/pricing_rule_repository.dart';
 import 'package:des_app/services/quotation_engine.dart';
@@ -51,6 +52,42 @@ void main() {
 
       expect(result.discount, greaterThan(0));
       expect(result.total, lessThan(result.subtotal));
+    });
+
+    test('boards 含背板时不重复计价背板', () {
+      const uuid = Uuid();
+      final cabinet = Cabinet.defaultWardrobe(id: uuid.v4());
+      expect(cabinet.boards.any((b) => b.type == BoardType.back), isTrue);
+
+      final result = engine.calculateSync([cabinet], PricingRules.defaults());
+      final backItems =
+          result.items.where((i) => i.materialCode == 'back_board_5mm').toList();
+
+      expect(backItems.length, 1);
+    });
+
+    test('无背板 board 时自动补计背板', () {
+      const uuid = Uuid();
+      final base = Cabinet.defaultWardrobe(id: uuid.v4());
+      final cabinet = base.copyWith(
+        boards: base.boards.where((b) => b.type != BoardType.back).toList(),
+      );
+
+      final result = engine.calculateSync([cabinet], PricingRules.defaults());
+      final backItems =
+          result.items.where((i) => i.materialCode == 'back_board_5mm').toList();
+
+      expect(backItems.length, 1);
+      expect(backItems.single.name, contains('背板'));
+    });
+
+    test('BOM 项包含柜体分组标签', () {
+      const uuid = Uuid();
+      final cabinet = Cabinet.defaultWardrobe(id: uuid.v4());
+      final result = engine.calculateSync([cabinet], PricingRules.defaults());
+
+      expect(result.items.every((i) => i.cabinetLabel == '衣柜 1'), isTrue);
+      expect(result.items.every((i) => i.cabinetId == cabinet.id), isTrue);
     });
   });
 }

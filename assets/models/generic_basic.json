@@ -1,0 +1,21 @@
+{
+  "modelId": "generic_basic",
+  "parts": [
+    {
+      "id": "trim_top",
+      "wRatio": 1.0,
+      "hMm": 50,
+      "dRatio": 1.0,
+      "yRatioFromBottom": 0.98,
+      "materialRole": "body"
+    },
+    {
+      "id": "trim_bottom",
+      "wRatio": 0.98,
+      "hMm": 80,
+      "dRatio": 0.92,
+      "yRatioFromBottom": 0.05,
+      "materialRole": "body"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "modelId": "tv_stand_basic",
+  "parts": [
+    {
+      "id": "floating_base",
+      "wRatio": 0.98,
+      "hMm": 30,
+      "dRatio": 0.9,
+      "yRatioFromBottom": 0.08,
+      "materialRole": "door"
+    }
+  ]
+}

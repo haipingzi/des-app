@@ -5,11 +5,20 @@ import '../domain/entities/design_project.dart';
 import '../domain/entities/enums.dart';
 import '../domain/entities/quotation.dart';
 import '../domain/entities/showcase_item.dart';
+import 'auth_providers.dart';
 import 'repository_providers.dart';
 
 final syncStatusProvider = StateProvider<SyncStatus>((ref) => SyncStatus.idle);
 
-final authUserIdProvider = StateProvider<String>((ref) => 'local-dev-user');
+Future<void> _pushSyncInBackground(Ref ref) async {
+  try {
+    ref.read(syncStatusProvider.notifier).state = SyncStatus.syncing;
+    await ref.read(syncServiceProvider).pushIfConfigured();
+    ref.read(syncStatusProvider.notifier).state = SyncStatus.synced;
+  } catch (_) {
+    ref.read(syncStatusProvider.notifier).state = SyncStatus.error;
+  }
+}
 
 final clientListProvider =
     AsyncNotifierProvider<ClientListNotifier, List<Client>>(ClientListNotifier.new);
@@ -37,12 +46,14 @@ class ClientListNotifier extends AsyncNotifier<List<Client>> {
   Future<Client> save(Client client) async {
     final saved = await ref.read(clientRepoProvider).save(client);
     ref.invalidateSelf();
+    Future.microtask(() => _pushSyncInBackground(ref));
     return saved;
   }
 
   Future<void> delete(String id) async {
     await ref.read(clientRepoProvider).delete(id);
     ref.invalidateSelf();
+    Future.microtask(() => _pushSyncInBackground(ref));
   }
 }
 
@@ -61,7 +72,39 @@ class ProjectListNotifier extends AsyncNotifier<List<DesignProject>> {
     final saved = await ref.read(projectRepoProvider).save(project);
     ref.invalidateSelf();
     ref.invalidate(currentProjectProvider);
+    Future.microtask(() => _pushSyncInBackground(ref));
     return saved;
+  }
+
+  Future<void> delete(String id) async {
+    await ref.read(projectRepoProvider).delete(id);
+    ref.invalidateSelf();
+    ref.invalidate(currentProjectProvider);
+    Future.microtask(() => _pushSyncInBackground(ref));
+  }
+
+  Future<DesignProject> duplicate(DesignProject project) async {
+    final copy = project.prepareDuplicate(createdBy: ref.read(authUserIdProvider));
+    return save(copy);
+  }
+
+  Future<void> updateStatus(String id, ProjectStatus status) async {
+    final project = await ref.read(projectRepoProvider).getById(id);
+    if (project == null) return;
+    await save(project.copyWith(status: status));
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      try {
+        await ref.read(syncServiceProvider).fullSync();
+        ref.read(syncStatusProvider.notifier).state = SyncStatus.synced;
+      } catch (_) {
+        ref.read(syncStatusProvider.notifier).state = SyncStatus.error;
+      }
+      return ref.read(projectRepoProvider).getAll();
+    });
   }
 }
 

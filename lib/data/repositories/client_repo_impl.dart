@@ -20,7 +20,9 @@ class ClientRepositoryImpl implements ClientRepository {
 
   @override
   Future<List<Client>> getAll() async {
-    final rows = await _localDb.select(_localDb.clients).get();
+    final rows = await (_localDb.select(_localDb.clients)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
     rows.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return rows.map(clientFromRow).toList();
   }
@@ -29,7 +31,8 @@ class ClientRepositoryImpl implements ClientRepository {
   Future<Client?> getById(String id) async {
     final row = await (_localDb.select(_localDb.clients)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
-    return row == null ? null : clientFromRow(row);
+    if (row == null || row.deletedAt != null) return null;
+    return clientFromRow(row);
   }
 
   @override
@@ -39,6 +42,7 @@ class ClientRepositoryImpl implements ClientRepository {
       id: client.id.isEmpty ? _uuid.v4() : client.id,
       updatedAt: now,
       isSynced: false,
+      deletedAt: null,
     );
     await _localDb.into(_localDb.clients).insertOnConflictUpdate(entity.toCompanion());
     return entity;
@@ -46,18 +50,45 @@ class ClientRepositoryImpl implements ClientRepository {
 
   @override
   Future<void> delete(String id) async {
-    await (_localDb.delete(_localDb.clients)..where((t) => t.id.equals(id))).go();
+    final row = await (_localDb.select(_localDb.clients)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return;
+
+    final now = DateTime.now();
+    final client = clientFromRow(row).copyWith(
+      deletedAt: now,
+      updatedAt: now,
+      isSynced: false,
+    );
+    await _localDb.into(_localDb.clients).insertOnConflictUpdate(client.toCompanion());
+  }
+
+  Future<void> purgeLocal(String id) async {
+    await _localDb.purgeClient(id);
+  }
+
+  Future<List<Client>> getUnsynced() async {
+    final rows = await _localDb.select(_localDb.clients).get();
+    return rows.where((r) => !r.isSynced).map(clientFromRow).toList();
   }
 
   @override
   Stream<List<Client>> watchAll() {
-    return _localDb.select(_localDb.clients).watch().map(
+    return (_localDb.select(_localDb.clients)..where((t) => t.deletedAt.isNull()))
+        .watch()
+        .map(
           (rows) => rows.map(clientFromRow).toList()
             ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)),
         );
   }
 
   Future<void> upsertFromRemote(Map<String, dynamic> row) async {
+    final deletedAtRaw = row['deleted_at'];
+    if (deletedAtRaw != null) {
+      await purgeLocal(row['id'] as String);
+      return;
+    }
+
     final client = Client(
       id: row['id'] as String,
       name: row['name'] as String,
@@ -72,6 +103,10 @@ class ClientRepositoryImpl implements ClientRepository {
     await _localDb.into(_localDb.clients).insertOnConflictUpdate(client.toCompanion());
   }
 
+  Future<void> markSynced(List<String> ids) async {
+    await _localDb.markClientsSynced(ids);
+  }
+
   Map<String, dynamic> toRemoteJson(Client client) => {
         'id': client.id,
         'name': client.name,
@@ -81,5 +116,6 @@ class ClientRepositoryImpl implements ClientRepository {
         'created_by': client.createdBy,
         'created_at': client.createdAt.toIso8601String(),
         'updated_at': client.updatedAt.toIso8601String(),
+        if (client.deletedAt != null) 'deleted_at': client.deletedAt!.toIso8601String(),
       };
 }

@@ -1,0 +1,21 @@
+{
+  "modelId": "wardrobe_basic",
+  "parts": [
+    {
+      "id": "crown",
+      "wRatio": 1.02,
+      "hMm": 80,
+      "dRatio": 1.0,
+      "yRatioFromBottom": 0.98,
+      "materialRole": "body"
+    },
+    {
+      "id": "plinth",
+      "wRatio": 1.0,
+      "hMm": 100,
+      "dRatio": 0.95,
+      "yRatioFromBottom": 0.04,
+      "materialRole": "body"
+    }
+  ]
+}

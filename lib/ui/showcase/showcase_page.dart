@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/showcase_item.dart';
 import '../../providers/business_providers.dart';
+import '../../services/showcase_preset_loader.dart';
 
 class ShowcasePage extends ConsumerWidget {
   const ShowcasePage({super.key});
@@ -107,11 +108,22 @@ class _ShowcaseCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Container(
-                width: double.infinity,
-                color: Colors.grey.shade200,
-                child: const Icon(Icons.view_in_ar, size: 48, color: Colors.grey),
-              ),
+              child: item.thumbnailUrl.isNotEmpty
+                  ? Image.network(
+                      item.thumbnailUrl,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: double.infinity,
+                        color: Colors.grey.shade200,
+                        child: const Icon(Icons.view_in_ar, size: 48, color: Colors.grey),
+                      ),
+                    )
+                  : Container(
+                      width: double.infinity,
+                      color: Colors.grey.shade200,
+                      child: const Icon(Icons.view_in_ar, size: 48, color: Colors.grey),
+                    ),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
@@ -122,6 +134,15 @@ class _ShowcaseCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text('${item.style} · ${item.roomType}',
                       style: Theme.of(context).textTheme.bodySmall),
+                  if (ShowcasePresetLoader.describeSnapshot(item.modelSnapshot) != '无预置柜体') ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      ShowcasePresetLoader.describeSnapshot(item.modelSnapshot),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                    ),
+                  ],
                   if (item.referencePrice != null) ...[
                     const SizedBox(height: 4),
                     Text(

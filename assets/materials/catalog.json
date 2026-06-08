@@ -1,0 +1,7 @@
+[
+  {"code": "mdf_white_18mm", "label": "白色颗粒板", "color": "#F5F5F5"},
+  {"code": "mdf_oak_18mm", "label": "橡木纹", "color": "#D4A574"},
+  {"code": "mdf_walnut_18mm", "label": "胡桃木纹", "color": "#6B4F3A"},
+  {"code": "mdf_grey_18mm", "label": "高级灰", "color": "#9E9E9E"},
+  {"code": "back_board_5mm", "label": "背板", "color": "#E0E0E0"}
+]

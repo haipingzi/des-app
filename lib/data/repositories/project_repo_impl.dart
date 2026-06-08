@@ -20,7 +20,9 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
   @override
   Future<List<DesignProject>> getAll() async {
-    final rows = await _localDb.select(_localDb.designProjects).get();
+    final rows = await (_localDb.select(_localDb.designProjects)
+          ..where((t) => t.deletedAt.isNull()))
+        .get();
     return rows.map(projectFromRow).toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   }
@@ -30,7 +32,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
     final rows = await (_localDb.select(_localDb.designProjects)
           ..where((t) => t.clientId.equals(clientId)))
         .get();
-    return rows.map(projectFromRow).toList();
+    return rows.where((r) => r.deletedAt == null).map(projectFromRow).toList();
   }
 
   @override
@@ -44,7 +46,8 @@ class ProjectRepositoryImpl implements ProjectRepository {
     final row =
         await (_localDb.select(_localDb.designProjects)..where((t) => t.id.equals(id)))
             .getSingleOrNull();
-    return row == null ? null : projectFromRow(row);
+    if (row == null || row.deletedAt != null) return null;
+    return projectFromRow(row);
   }
 
   @override
@@ -54,6 +57,7 @@ class ProjectRepositoryImpl implements ProjectRepository {
       id: project.id.isEmpty ? _uuid.v4() : project.id,
       updatedAt: now,
       isSynced: false,
+      deletedAt: null,
     );
     await _localDb.into(_localDb.designProjects).insertOnConflictUpdate(entity.toCompanion());
     return entity;
@@ -61,7 +65,22 @@ class ProjectRepositoryImpl implements ProjectRepository {
 
   @override
   Future<void> delete(String id) async {
-    await (_localDb.delete(_localDb.designProjects)..where((t) => t.id.equals(id))).go();
+    final row = await (_localDb.select(_localDb.designProjects)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    if (row == null) return;
+
+    final now = DateTime.now();
+    final project = projectFromRow(row).copyWith(
+      deletedAt: now,
+      updatedAt: now,
+      isSynced: false,
+    );
+    await _localDb.into(_localDb.designProjects).insertOnConflictUpdate(project.toCompanion());
+  }
+
+  Future<void> purgeLocal(String id) async {
+    await _localDb.purgeProject(id);
   }
 
   @override
@@ -73,23 +92,36 @@ class ProjectRepositoryImpl implements ProjectRepository {
   Stream<DesignProject?> watchById(String id) {
     return (_localDb.select(_localDb.designProjects)..where((t) => t.id.equals(id)))
         .watchSingleOrNull()
-        .map((row) => row == null ? null : projectFromRow(row));
+        .map((row) {
+          if (row == null || row.deletedAt != null) return null;
+          return projectFromRow(row);
+        });
   }
 
   @override
   Stream<List<DesignProject>> watchAll() {
-    return _localDb.select(_localDb.designProjects).watch().map(
+    return (_localDb.select(_localDb.designProjects)..where((t) => t.deletedAt.isNull()))
+        .watch()
+        .map(
           (rows) => rows.map(projectFromRow).toList()
             ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)),
         );
   }
 
   Future<void> upsertFromRemote(Map<String, dynamic> row) async {
+    final deletedAtRaw = row['deleted_at'];
+    if (deletedAtRaw != null) {
+      await purgeLocal(row['id'] as String);
+      return;
+    }
+
     final snapshot = row['snapshot_data'] as Map<String, dynamic>? ?? {};
+    final photoUrls = (row['photo_urls'] as List?)?.cast<String>() ?? const <String>[];
+
     final project = DesignProject.fromJson({
       ...snapshot,
       'id': row['id'],
-      'clientId': row['client_id'],
+      'clientId': row['client_id'] ?? '',
       'title': row['title'],
       'type': row['type'],
       'status': row['status'],
@@ -98,20 +130,25 @@ class ProjectRepositoryImpl implements ProjectRepository {
       'updatedAt': row['updated_at'],
       'isSynced': true,
       'thumbnailPath': row['thumbnail_url'],
+      if (photoUrls.isNotEmpty) 'photoPaths': photoUrls,
     });
     await _localDb.into(_localDb.designProjects).insertOnConflictUpdate(project.toCompanion());
   }
 
   Map<String, dynamic> toRemoteJson(DesignProject project) => {
         'id': project.id,
-        'client_id': project.clientId,
+        'client_id': project.clientId.isEmpty ? null : project.clientId,
         'title': project.title,
         'type': project.type.value,
         'status': project.status.value,
         'snapshot_data': project.toJson(),
+        'photo_urls': project.photoPaths
+            .where((p) => p.startsWith('http://') || p.startsWith('https://'))
+            .toList(),
         'thumbnail_url': project.thumbnailPath,
         'created_by': project.createdBy,
         'created_at': project.createdAt.toIso8601String(),
         'updated_at': project.updatedAt.toIso8601String(),
+        if (project.deletedAt != null) 'deleted_at': project.deletedAt!.toIso8601String(),
       };
 }

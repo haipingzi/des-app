@@ -1,0 +1,21 @@
+{
+  "modelId": "cabinet_basic",
+  "parts": [
+    {
+      "id": "countertop",
+      "wRatio": 1.05,
+      "hMm": 40,
+      "dRatio": 1.05,
+      "yRatioFromBottom": 0.99,
+      "materialRole": "door"
+    },
+    {
+      "id": "toe_kick",
+      "wRatio": 1.0,
+      "hMm": 120,
+      "dRatio": 0.88,
+      "yRatioFromBottom": 0.05,
+      "materialRole": "body"
+    }
+  ]
+}
